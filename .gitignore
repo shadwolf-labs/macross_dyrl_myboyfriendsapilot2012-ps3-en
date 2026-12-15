@@ -1,0 +1,16 @@
+# Original disc, test discs and patches: never commit
+*.iso
+*.ISO
+*.xdelta
+/tests/
+# Anything extracted from the disc, and analysis output (screens, audio, transcripts, Ghidra)
+/work/
+/captures/
+/out/
+# Downloaded programs: not ours
+/dl/
+# Film unlocking helper: not published
+/tools/aacs_stream.py
+# Python caches
+__pycache__/
+*.pyc
