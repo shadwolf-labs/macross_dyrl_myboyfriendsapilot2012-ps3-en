@@ -128,3 +128,10 @@ tools/release.py, patch writer tools/vcdiff.py copied from Megazone 23). release
 file (BDMV/AACS/CERTIFICATE) lies in a changed window. Film subtitles: delivery still the user's choice (subtitle
 file beside the film, or a track added to the still-locked film after a real-PS3 test).
 Reverse: build the release from another disc with tools/release.py.
+
+## 19. What the public repository holds (2026-12-14, my choice while publishing v1.0)
+github.com/shadwolf-labs/macross_dyrl_myboyfriendsapilot2012-ps3-en (name from the user). Like Megazone 23's: tools,
+docs, NOTES, README with 3 cropped RPCS3 screenshots, English text in script/en (copies of work/text_game/en and
+work/subs_game/en_all.json as voice_subtitles.json). Left out: disc files, work/, captures/, tests/, the patch
+(release asset only) and tools/aacs_stream.py (film unlocking helper; not needed for the game, kept local only).
+Reverse: remove the line from .gitignore and commit the file.

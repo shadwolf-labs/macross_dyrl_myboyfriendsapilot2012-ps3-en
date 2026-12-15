@@ -359,3 +359,10 @@
   delivery (DECISIONS 18); spellings Warera/Loli/Konda/Kamujin; real-PS3 test. Git not started yet.
 - 2026-12-14 user decided: release the game patch only for now (no film add-on). GitHub repository still to be
   named by the user (Megazone 23's is github.com/shadwolf-labs/megazone23-ps3-en).
+
+## 2026-12-14 v1.0 published
+- Repository github.com/shadwolf-labs/macross_dyrl_myboyfriendsapilot2012-ps3-en (user gave the address): first
+  commit pushed (59 files, DECISIONS 19), release v1.0 with the xdelta + README.txt. Checked: both files downloaded
+  back from GitHub are byte-identical (MD5) to work/release.
+- Not checked yet: Delta Patcher on the downloaded patch, a real PS3. For the user: spellings Warera/Loli/Konda/
+  Kamujin; film subtitles later (user: game only for now).
