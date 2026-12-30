@@ -366,3 +366,8 @@
   back from GitHub are byte-identical (MD5) to work/release.
 - Not checked yet: Delta Patcher on the downloaded patch, a real PS3. For the user: spellings Warera/Loli/Konda/
   Kamujin; film subtitles later (user: game only for now).
+
+## 2026-12-29 v1.1: the game program stays in the original's own container
+- Same translation as v1.0; the patch no longer carries the game's program (DECISIONS 20, tools/ps3/selfpack.py): 7.2 MB.
+- Checked: mission 1 in RPCS3; user's test on a real PS3 (CFW); the whole image compared with the original outside the changed
+  part; no piece of the program found in the patch (2,000 random samples). Not checked: HEN.
