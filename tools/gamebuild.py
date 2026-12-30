@@ -1,6 +1,6 @@
 """Build a test game folder: tests/NAME = the game's disc files (hard links to tests/base) with our changes:
 - PS3_GAME/USRDIR/EBOOT.BIN: subtitles (tools/subpatch.py, work/subs_game/en_all.json) + English program text
-  (work/text_game/en/eboot_*.json), fake-signed for a real PS3 (tools/ps3/fself.py).
+  (work/text_game/en/eboot_*.json), put back into the original's own container (tools/ps3/selfpack.py, DECISIONS 20).
 - PS3_GAME/PIC1.PNG, ICON0.PNG: work/replace_ps3 (made by tools/pics.py ps3_menu_pictures).
 - data/pack/data.dat and fileset.dat (real copies, only when there are pictures): files in work/replace/<game path> replace the
   same path in the FSTS bundles of data.dat (and a named file of that path, if any). A rebuilt bundle goes back
@@ -113,8 +113,9 @@ def main():
     py = [sys.executable, "-X", "utf8", "-I"]
     subprocess.run(py + [os.path.join(ROOT, "tools", "subpatch.py"), elf,
                          os.path.join(ROOT, "work", "subs_game", "en_all.json")] + ([] if os.environ.get("NO_STRINGS") else ["--strings"]), check=True)
-    subprocess.run(py + [os.path.join(ROOT, "tools", "ps3", "fself.py"),
-                         os.path.join(ROOT, "work", "eboot", "EBOOT.BIN"), elf, eboot], check=True)
+    subprocess.run(py + [os.path.join(ROOT, "tools", "ps3", "selfpack.py"),
+                         os.path.join(ROOT, "work", "eboot", "EBOOT.BIN"), os.path.join(ROOT, "work", "eboot", "EBOOT.elf"), elf,
+                         os.path.join(ROOT, "captures", "rpcs3", "rpcs3.exe"), eboot], check=True)
     subprocess.run(["cp", "-al", os.path.join(ROOT, "tests", "base"), out], check=True)
     dst = os.path.join(out, "PS3_GAME", "USRDIR", "EBOOT.BIN"); os.remove(dst); shutil.copyfile(eboot, dst)
     import sfo   # XMB game name in English (DECISIONS 13); same file size

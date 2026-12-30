@@ -135,3 +135,10 @@ docs, NOTES, README with 3 cropped RPCS3 screenshots, English text in script/en 
 work/subs_game/en_all.json as voice_subtitles.json). Left out: disc files, work/, captures/, tests/, the patch
 (release asset only) and tools/aacs_stream.py (film unlocking helper; not needed for the game, kept local only).
 Reverse: remove the line from .gitignore and commit the file.
+
+## 20. The game program stays in the original's own container; no game program in the patch (2026-12-28, user: "please fix my boyfriend's a pilot")
+v1.0's program was fake-signed and moved, and its patch carried the program (compressed). Now tools/ps3/selfpack.py (from
+Megazone 23, extended: one segment may grow) puts the changed program back into the original EBOOT.BIN container: same
+keys, so unchanged parts stay identical to the disc and the patch only copies them. The header signature is not
+renewed (as Megazone 23 v1.0.2, which the user's CFW PS3 accepts; here the file is also longer: to be tested).
+Reverse: in tools/gamebuild.py call tools/ps3/fself.py again.

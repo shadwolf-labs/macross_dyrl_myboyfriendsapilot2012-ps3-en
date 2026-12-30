@@ -276,13 +276,19 @@ def build(out, texts, strings=None):
     b[co:co + len(code)] = code
     fsz = msz = CODE + len(code) - 0x10000
     struct.pack_into(">IIQQQQQQ", b, phoff, t, fl, off, va, pa, fsz, msz, al)
-    # segment 1: copy its file bytes to the end of the file, then zeros for the bss, then our data
+    # segment 1: its file bytes, then zeros for the bss, then our data
     t, fl, off, va, pa, fsz, msz, al = struct.unpack_from(">IIQQQQQQ", b, phoff + 56)
     assert (t, va, fsz, msz) == (1, 0x7D0000, 0x8C70C, 0x19BE30) and va + msz <= DATA
     seg = bytes(b[off:off + fsz]) + bytes(DATA - va - fsz) + data
-    while len(b) % 0x10000: b.append(0)
-    noff = len(b); b += seg
-    struct.pack_into(">IIQQQQQQ", b, phoff + 56, t, fl, noff, va, pa, len(seg), len(seg), al)
+    # segment 1 stays at its place in the file and gets longer; what follows it (three empty segments, section headers)
+    # moves back by GROW. Same order as the original, so it fits the original container (tools/ps3/selfpack.py).
+    grow = (len(seg) - fsz + 0xFFF) & ~0xFFF; end = off + fsz
+    for i in range(2, struct.unpack_from(">H", b, 56)[0]):
+        q = phoff + 56 * i + 8; o, = struct.unpack_from(">Q", b, q)
+        if o >= end: struct.pack_into(">Q", b, q, o + grow)
+    sh, = struct.unpack_from(">Q", b, 40); assert sh >= end; struct.pack_into(">Q", b, 40, sh + grow)
+    struct.pack_into(">IIQQQQQQ", b, phoff + 56, t, fl, off, va, pa, len(seg), len(seg), al)
+    b[off:end] = seg + bytes(fsz + grow - len(seg))
     open(out, "wb").write(b)
     print(f"{out}: code {len(code)} bytes at {CODE:#x}, data at {DATA:#x} ({len(data)} bytes, {count} subtitles)")
     return a, code

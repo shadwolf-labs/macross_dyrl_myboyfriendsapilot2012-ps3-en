@@ -8,7 +8,7 @@ Hybrid Pack* (Bandai Namco 2012, BD-50, 42 GB image). One disc, two parts:
 2. **The PS3 game** *Watashi no Kare wa Pilot 2012* (私の彼はパイロット2012, BLJS93007, ARTDINK, Macross 30 engine).
    Translation only, not a port: stays a PS3 game, released as a patch.
 
-Done the same way as the finished/ongoing projects: `C:\Users\Tim\Downloads\claude\Macross 30 PS3\` (closest
+Done the same way as the finished/ongoing projects: `Downloads\claude\Macross 30 PS3\` (closest
 model: same ARTDINK engine and pack format) and `..\Megazone 23 PS3\` (first PS3 game: tools/ps3, movies),
 `D:\Claude\Macross VFX2\`, `D:\Claude\Macross Plus PSX\` (Macross names). Do NOT modify those projects; copy
 what we need.
@@ -51,3 +51,28 @@ what we need.
 - `tools/` our Python 3 tools (`pidx.py` copied from Macross 30; `bundles.py`, `mpls.py`).
 - Not in git: `work/` (disc files, extractions, sheets), `captures/`, test builds.
 - Run Python as `python -X utf8 -I tools/X.py`; tools that use Pillow/numpy run without -I.
+
+## Release patches: keep the game's own data out (rule from the user, 2026-12-24)
+**Why:** the old `tools/vcdiff.py` / `tools/release.py` only recognised unchanged data at the same offset or in whole
+2048-byte sectors. When a file inside a packed archive changes size, everything after it shifts by a few bytes, nothing
+lines up any more, and the patch carries the rest of the archive. Battle Orchestra's patch was 212 MB for 4.6 MB of
+real changes. That hands out the game's original data, so it must not be released.
+
+- **Make every release patch with `tools/smallpatch.py`** (Python 3 + numpy; its header explains it), not with the old
+  matching in vcdiff.py / release.py. If release.py is used for the README and checksums, make it call smallpatch.py.
+  `python -X utf8 tools/smallpatch.py make ORIGINAL TRANSLATED PATCH`
+- **It needs the xdelta3 program to make the smallest patch** (on the PATH, or `xdelta3.exe` next to smallpatch.py). Without
+  it the built-in search is used: also correct, but on some discs far bigger (Yamato PS2 game 1: one file 53 MB instead
+  of 4 MB). Version 3.0.11 (github.com/jmacd/xdelta-gpl) was put in tools/ on 2026-12-24 with the user's OK. Never commit
+  xdelta3.exe to the repo (it is listed in .git/info/exclude).
+- It rebuilds the disc from the patch, compares it, and lists which disc files the new bytes are in. **Read that list.**
+  Release only if it says YES, there is no WARNING, and the size makes sense for what was translated.
+- **Never re-encode a movie** or put movie data in a patch. English over a movie is drawn by the game while the original
+  movie plays; the movie files stay byte-identical. If that isn't possible, stop and ask the user.
+- If a patch is much bigger than the text and pictures that changed, find out why before releasing. (Repacking an
+  archive: keep every unchanged file's packed bytes exactly as they were.)
+- Also apply the finished patch once with Delta Patcher to a copy of the original image and compare the checksum.
+- If this game's patch is in `Downloads\claude\Small patches\` (`plan.json` or `plan2.json`): the file on GitHub was replaced on 2026-12-24 with
+  a small one of the same name and version (the translated disc and its checksums did not change). The bigger patch
+  in this game's own release folder is out of date: don't upload it.
+- READMEs on GitHub were edited directly on 2026-12-24 (an "Also known as" line): `git pull` before the next push.

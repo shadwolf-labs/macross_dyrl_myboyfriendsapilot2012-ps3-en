@@ -10,7 +10,7 @@ Method of Megazone 23 / Macross 30 (the disc's own structure kept), plus:
   in ISO9660, Joliet and UDF (file entries in free metadata blocks, ids after the highest used).
 - The AACS folder is hidden (renamed AACX in all three file lists), as in the film test image test2.
 Every directory entry is changed in all three file lists (ISO9660, Joliet, UDF); UDF checksums/CRCs redone.
-usage: python -X utf8 -I tools/discbuild.py NAME [--game-only] [--subs DIR]
+usage: python -X utf8 -I tools/discbuild.py NAME [--game-only] [--subs DIR] [--copied]
    -> tests/DYRL_NAME.iso   (--game-only: film untouched -> tests/DYRL_game_NAME.iso)"""
 import os, shutil, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -209,7 +209,8 @@ def main():
     film = lambda p: (os.path.join(subs, *p.split("/")[:-1], p.split("/")[-1].lower())
                       if p in FILM_GROW + FILM_NEW else os.path.join(FILM, *p.split("/")[:-1], p.split("/")[-1].lower()))
     assert os.path.isdir(src), src; assert not os.path.exists(out), f"{out} exists"
-    print("copying the original image ..."); shutil.copyfile(ORIG, out + ".part")
+    if "--copied" in a: assert os.path.getsize(out + ".part") == os.path.getsize(ORIG)   # copy of ORIG already made
+    else: print("copying the original image ..."); shutil.copyfile(ORIG, out + ".part")
     with open(out + ".part", "r+b") as f:
         img = Img(f); table = files(f); idirs, jdirs = iso_dirs(img, False), iso_dirs(img, True)
         nxt = FREE_LBA
@@ -262,8 +263,11 @@ def main():
         want = {p: local(p) for p in SAME_SIZE + [EBOOT] + RESIZED}
         if not game_only: want.update({p: film(p) for p in FILM_GROW + FILM_NEW})
         for p, lp in want.items():
-            got = b"".join((f.seek(l * 2048), f.read(s))[1] for l, s in t2[p])
-            assert got == open(lp, "rb").read(), p
+            with open(lp, "rb") as g:
+                for l, s in t2[p]:
+                    f.seek(l * 2048)
+                    while s: d = f.read(min(s, 1 << 24)); assert d and d == g.read(len(d)), p; s -= len(d)
+                assert not g.read(1), p
         if not game_only:
             assert not any(k.startswith("AACS/") for k in t2) and any(k.startswith("AACX/") for k in t2)
             for p in FILM_SAME:                    # first and last MB of each stream

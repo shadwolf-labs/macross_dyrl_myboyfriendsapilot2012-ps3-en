@@ -195,3 +195,8 @@
   (ps_roy), matched to the character table {inline name[], name*, code, CODE, ...}. The song table holds
   {name*, (number<<24)|..., ...}: Lua's const.lua uses the same numbers. hunter_menu list (Macross 30 leftover):
   {name, kana reading, id, reward}.
+
+## Program container (2026-12-28)
+- EBOOT.BIN: 7 sections, uncompressed; program segments 0 and 1 encrypted, section 5 (13,984 bytes, type 3) and the section
+  headers plain. Only ~18 KB free after segment 1, our data needs 1.3 MB (1.1 MB of it the zero-filled memory before the
+  subtitle table), so the file gets longer: segment 1 grows in place, what follows moves back (selfpack.py pack()).
